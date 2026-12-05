@@ -3,27 +3,30 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'assets'
-LOGO = ASSETS / 'logo.png'
+SOURCE = ASSETS / 'app-icon.png'
 ICON = ASSETS / 'app.ico'
 
-if not LOGO.exists():
-    raise SystemExit('missing official asset: assets/logo.png')
 
-im = Image.open(LOGO).convert('RGBA')
+def generate_app_icon():
+    if not SOURCE.is_file():
+        raise SystemExit('missing app icon source: assets/app-icon.png')
 
-# electron-builder requires the Windows icon to contain a 256x256 frame.
-# Keep the official logo artwork unchanged; only upscale the raster source when
-# an earlier runtime copy is smaller than 256px.
-if im.width < 256 or im.height < 256:
-    scale = max(256 / im.width, 256 / im.height)
-    target = (max(256, round(im.width * scale)), max(256, round(im.height * scale)))
-    im = im.resize(target, Image.Resampling.LANCZOS)
+    with Image.open(SOURCE) as source:
+        icon = source.convert('RGBA')
 
-im.save(
-    ICON,
-    format='ICO',
-    sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)],
-)
-print('logo source size:', Image.open(LOGO).size)
-print('generated icon canvas:', im.size)
-print('generated', ICON)
+    # electron-builder requires a 256x256 frame.
+    if icon.width < 256 or icon.height < 256:
+        scale = max(256 / icon.width, 256 / icon.height)
+        size = (round(icon.width * scale), round(icon.height * scale))
+        icon = icon.resize(size, Image.Resampling.LANCZOS)
+
+    icon.save(
+        ICON,
+        format='ICO',
+        sizes=[(size, size) for size in (16, 24, 32, 48, 64, 128, 256)],
+    )
+    print('generated', ICON)
+
+
+if __name__ == '__main__':
+    generate_app_icon()
