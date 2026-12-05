@@ -1,6 +1,8 @@
 from pathlib import Path
 from PIL import Image, ImageDraw
 
+from generate_app_icon import generate_app_icon
+
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'assets'
 ASSETS.mkdir(parents=True, exist_ok=True)
@@ -33,6 +35,5 @@ d.line([(128*sc,150*sc),(151*sc,137*sc),(168*sc,122*sc),(177*sc,103*sc)], fill=w
 
 im = im.resize((256,256), Image.Resampling.LANCZOS)
 im.save(ASSETS / 'logo.png', optimize=True)
-im.save(ASSETS / 'app.ico', format='ICO', sizes=[(256,256)])
 print('generated', ASSETS / 'logo.png')
-print('generated', ASSETS / 'app.ico')
+generate_app_icon()

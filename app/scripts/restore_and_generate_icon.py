@@ -3,11 +3,12 @@ import base64
 from io import BytesIO
 from PIL import Image
 
+from generate_app_icon import generate_app_icon
+
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'assets'
 SOURCE = ASSETS / 'logo.base64'
 LOGO = ASSETS / 'logo.png'
-ICON = ASSETS / 'app.ico'
 
 if not SOURCE.exists():
     raise SystemExit('missing deterministic source: assets/logo.base64')
@@ -20,25 +21,11 @@ except Exception as exc:
 
 # Validate the restored bytes before replacing the runtime logo.
 try:
-    probe = Image.open(BytesIO(raw))
-    probe.verify()
+    with Image.open(BytesIO(raw)) as probe:
+        probe.verify()
 except Exception as exc:
     raise SystemExit(f'invalid restored PNG: {exc}')
 
 LOGO.write_bytes(raw)
-im = Image.open(LOGO).convert('RGBA')
-
-if im.width < 256 or im.height < 256:
-    scale = max(256 / im.width, 256 / im.height)
-    target = (max(256, round(im.width * scale)), max(256, round(im.height * scale)))
-    im = im.resize(target, Image.Resampling.LANCZOS)
-
-im.save(
-    ICON,
-    format='ICO',
-    sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)],
-)
-
-print('restored logo:', Image.open(LOGO).size)
-print('generated icon canvas:', im.size)
-print('generated', ICON)
+print('restored', LOGO)
+generate_app_icon()
